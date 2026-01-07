@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>曼波机器狗 - Web控制台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        /* 连接状态 */
+        .connection-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .status-indicator {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #e74c3c;
+            animation: pulse 2s infinite;
+        }
+        
+        .status-indicator.connected {
+            background: #2ecc71;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        /* 控制按钮 */
+        .control-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .control-btn {
+            padding: 15px;
+            font-size: 1em;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+        
+        .control-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .control-btn:active {
+            transform: translateY(0);
+        }
+        
+        .control-btn.wide {
+            grid-column: span 3;
+        }
+        
+        /* 状态显示 */
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        
+        .status-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .status-item label {
+            display: block;
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+        
+        .status-item .value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        /* 日志 */
+        .log-container {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 10px;
+            height: 300px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+        
+        .log-entry {
+            margin-bottom: 5px;
+            padding: 5px;
+            border-left: 3px solid #3498db;
+            padding-left: 10px;
+        }
+        
+        .log-entry.error {
+            border-left-color: #e74c3c;
+        }
+        
+        .log-entry.success {
+            border-left-color: #2ecc71;
+        }
+        
+        /* 输入框 */
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .input-group input {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+        
+        .input-group button {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🐕 曼波机器狗</h1>
+            <p>Web远程控制台</p>
+        </div>
+        
+        <div class="main-content">
+            <!-- 左侧：控制面板 -->
+            <div>
+                <div class="card">
+                    <h2>🎮 控制面板</h2>
+                    
+                    <div class="connection-status">
+                        <div class="status-indicator" id="statusIndicator"></div>
+                        <span id="statusText">未连接</span>
+                    </div>
+                    
+                    <div class="input-group">
+                        <input type="text" id="serverIp" placeholder="服务器IP" value="192.168.1.100">
+                        <input type="number" id="serverPort" placeholder="端口" value="8080">
+                        <button onclick="connect()">连接</button>
+                    </div>
+                    
+                    <div class="control-grid">
+                        <button class="control-btn" onclick="sendCommand('1')">🧍 站立</button>
+                        <button class="control-btn" onclick="sendCommand('w')">⬆️ 前进</button>
+                        <button class="control-btn" onclick="sendCommand('h')">👋 招呼</button>
+                        
+                        <button class="control-btn" onclick="sendCommand('a')">⬅️ 左转</button>
+                        <button class="control-btn" onclick="sendCommand('s')">⬇️ 后退</button>
+                        <button class="control-btn" onclick="sendCommand('d')">➡️ 右转</button>
+                        
+                        <button class="control-btn" onclick="sendCommand('q')">↕️ 前后摇</button>
+                        <button class="control-btn" onclick="sendCommand('e')">↔️ 左右摇</button>
+                        <button class="control-btn" onclick="sendCommand('r')">💃 跳舞</button>
+                        
+                        <button class="control-btn" onclick="sendCommand('m')">🤖 自动</button>
+                        <button class="control-btn" onclick="sendCommand('n')">🎮 手动</button>
+                        <button class="control-btn" onclick="sendCommand('!')">🛑 停止</button>
+                    </div>
+                </div>
+                
+                <div class="card" style="margin-top: 20px;">
+                    <h2>📊 状态监控</h2>
+                    <div class="status-grid">
+                        <div class="status-item">
+                            <label>运行模式</label>
+                            <div class="value" id="mode">--</div>
+                        </div>
+                        <div class="status-item">
+                            <label>超声波距离</label>
+                            <div class="value" id="distance">-- cm</div>
+                        </div>
+                        <div class="status-item">
+                            <label>红外传感器</label>
+                            <div class="value" id="infrared">----</div>
+                        </div>
+                        <div class="status-item">
+                            <label>电池电量</label>
+                            <div class="value" id="battery">--%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 右侧：日志 -->
+            <div class="card">
+                <h2>📝 通信日志</h2>
+                <div class="log-container" id="logContainer"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let ws = null;
+        let connected = false;
+        
+        function addLog(message, type = 'info') {
+            const logContainer = document.getElementById('logContainer');
+            const timestamp = new Date().toLocaleTimeString();
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type}`;
+            entry.textContent = `[${timestamp}] ${message}`;
+            logContainer.appendChild(entry);
+            logContainer.scrollTop = logContainer.scrollHeight;
+        }
+        
+        function updateStatus(isConnected) {
+            connected = isConnected;
+            const indicator = document.getElementById('statusIndicator');
+            const text = document.getElementById('statusText');
+            
+            if (isConnected) {
+                indicator.classList.add('connected');
+                text.textContent = '已连接';
+            } else {
+                indicator.classList.remove('connected');
+                text.textContent = '未连接';
+            }
+        }
+        
+        function connect() {
+            const ip = document.getElementById('serverIp').value;
+            const port = document.getElementById('serverPort').value;
+            
+            if (ws) {
+                ws.close();
+            }
+            
+            addLog(`正在连接到 ${ip}:${port}...`);
+            
+            // 注意：浏览器WebSocket无法直接连接TCP服务器
+            // 需要使用WebSocket服务器作为中转
+            // 这里仅作为演示，实际需要搭建WebSocket服务器
+            
+            ws = new WebSocket(`ws://${ip}:${port}`);
+            
+            ws.onopen = function() {
+                updateStatus(true);
+                addLog('连接成功！', 'success');
+            };
+            
+            ws.onmessage = function(event) {
+                addLog(`收到数据: ${event.data}`);
+                
+                // 尝试解析JSON数据
+                try {
+                    const data = JSON.parse(event.data);
+                    updateStatusDisplay(data);
+                } catch (e) {
+                    // 不是JSON格式，忽略
+                }
+            };
+            
+            ws.onerror = function(error) {
+                addLog('连接错误！', 'error');
+                updateStatus(false);
+            };
+            
+            ws.onclose = function() {
+                addLog('连接已断开', 'error');
+                updateStatus(false);
+            };
+        }
+        
+        function sendCommand(cmd) {
+            if (!connected || !ws) {
+                addLog('未连接到服务器！', 'error');
+                return;
+            }
+            
+            ws.send(cmd);
+            addLog(`发送指令: ${cmd}`, 'success');
+        }
+        
+        function updateStatusDisplay(data) {
+            if (data.mode !== undefined) {
+                document.getElementById('mode').textContent = data.mode === 1 ? '自动' : '手动';
+            }
+            if (data.dist !== undefined) {
+                document.getElementById('distance').textContent = data.dist + ' cm';
+            }
+            if (data.ir !== undefined) {
+                const ir = data.ir;
+                document.getElementById('infrared').textContent = 
+                    `前${ir[0]} 后${ir[1]} 左${ir[2]} 右${ir[3]}`;
+            }
+            if (data.battery !== undefined) {
+                document.getElementById('battery').textContent = data.battery + '%';
+            }
+        }
+        
+        // 键盘控制
+        document.addEventListener('keydown', function(event) {
+            if (!connected) return;
+            
+            const keyMap = {
+                'w': 'w', 'W': 'w',
+                's': 's', 'S': 's',
+                'a': 'a', 'A': 'a',
+                'd': 'd', 'D': 'd',
+                'r': 'r', 'R': 'r',
+                '1': '1',
+                '2': '2'
+            };
+            
+            if (keyMap[event.key]) {
+                sendCommand(keyMap[event.key]);
+                event.preventDefault();
+            }
+        });
+        
+        // 初始化日志
+        addLog('Web控制台已启动');
+        addLog('提示：需要WebSocket服务器支持，请参考文档搭建');
+    </script>
+</body>
+</html>
