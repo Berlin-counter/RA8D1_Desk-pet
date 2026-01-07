@@ -1,0 +1,3 @@
+# RASC version and installation file
+5.8.0
+E:\RASC\RA\eclipse\rasc.exe

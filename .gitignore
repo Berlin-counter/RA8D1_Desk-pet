@@ -1,27 +1,16 @@
-/.api_xml
-/.secure_azone
-/.secure_rzone
-/.secure_xml
-/.settings
-/.vscode
-/buildinfo.gpdsc
-/code
-/configuration.xml
-/Listings
-/MDK删除临时文件.bat
-/memory_regions.scat
+# 编译输出
 /Objects
-/ra
-/rasc_version.txt
-/ra_cfg
-/ra_cfg.txt
-/ra_gen
-/RTE
-/script
-/via
-/zf_ra_motherboard_demo.uvguix.Administrator
-/zf_ra_motherboard_demo.uvguix.brine
-/zf_ra_motherboard_demo.uvguix.一条掌柜
-/zf_ra_motherboard_demo.uvoptx
-/zf_ra_motherboard_demo.uvprojx
-/瑞萨语音识别测试.mp4
+/Listings
+
+# IDE用户配置
+*.uvguix.*
+/.vscode
+/.settings
+
+# 临时文件
+*.bak
+*.tmp
+/MDK删除临时文件.bat
+
+# 视频文件（太大）
+*.mp4
